@@ -1,0 +1,75 @@
+services:
+  app:
+    build: .
+    environment:
+      PORT: 3000
+      SHARD_COUNT: 3
+      DATABASE_URLS: postgres://ddbms:ddbms@shard-0:5432/ddbms,postgres://ddbms:ddbms@shard-1:5432/ddbms,postgres://ddbms:ddbms@shard-2:5432/ddbms
+      PG_POOL_MAX: 10
+    ports:
+      - "3000:3000"
+    depends_on:
+      shard-0:
+        condition: service_healthy
+      shard-1:
+        condition: service_healthy
+      shard-2:
+        condition: service_healthy
+  shard-0:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ddbms
+      POSTGRES_USER: ddbms
+      POSTGRES_PASSWORD: ddbms
+    volumes:
+      - shard-0-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ddbms -d ddbms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+  shard-1:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ddbms
+      POSTGRES_USER: ddbms
+      POSTGRES_PASSWORD: ddbms
+    volumes:
+      - shard-1-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ddbms -d ddbms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+  shard-2:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ddbms
+      POSTGRES_USER: ddbms
+      POSTGRES_PASSWORD: ddbms
+    volumes:
+      - shard-2-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ddbms -d ddbms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+volumes:
+  shard-0-data:
+  shard-1-data:
+  shard-2-data:
