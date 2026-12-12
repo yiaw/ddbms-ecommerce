@@ -315,10 +315,10 @@ Masuk laporan:
 
 ## Tahap 9 — Laporan PDF
 
-Status: belum dimulai.
+Status: PDF 11 halaman selesai dan terverifikasi 12 Desember 2026; link repo/YouTube menyusul setelah publikasi.
 
-Alat rencana:
-- Alat dokumen/PDF.
+Alat:
+- ReportLab, pdfinfo, pdftotext, pdftoppm untuk verifikasi visual.
 - Bukti dari tahap 0–8.
 
 Struktur:
@@ -338,7 +338,7 @@ Bukti:
 
 ## Tahap 10 — Presentasi YouTube
 
-Status: belum dimulai.
+Status: naskah presentasi selesai; rekaman dan upload YouTube belum, menunggu channel/keputusan publikasi.
 
 Alat rencana:
 - Alat rekam layar/edit video.
