@@ -33,7 +33,7 @@ async function run(path){out.textContent='memuat '+path+' ...';show(await fetch(
 async function checkout(fail){
   out.textContent='checkout...';
   show(await fetch('/checkout',{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({customer_id:7,product_id:11,quantity:1,payment_method:fail?'fail':'card',idempotency_key:'ui-'+Date.now()})}));
+    body:JSON.stringify({customer_id:7,product_id:11,quantity:1,payment_should_fail:fail,idempotency_key:'ui-'+Date.now()})}));
   loadCards();
 }
 async function loadCards(){

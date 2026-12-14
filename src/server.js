@@ -349,5 +349,34 @@ app.get('/saga/:id', async (request, reply) => {
   return { ...result.rows[0], shard };
 });
 
+// Pekerja latar: coba ulang kompensasi Saga yang gagal (mis. shard inventory sempat mati).
+// Aman diulang karena pelepasan reservasi hanya jalan bila reserved masih mencukupi.
+async function retryCompensations() {
+  for (const [shard, pool] of pools.entries()) {
+    let rows;
+    try {
+      ({ rows } = await pool.query(
+        `SELECT s.id, s.order_id, s.product_id, o.quantity
+         FROM saga_transactions s JOIN orders o ON o.id = s.order_id
+         WHERE s.state = 'COMPENSATION_FAILED' LIMIT 20`,
+      ));
+    } catch { continue; }
+    for (const row of rows) {
+      const invShard = shardFor('product', row.product_id, shardCount);
+      try {
+        const rel = await pools[invShard].query(
+          'UPDATE inventory SET stock = stock + $2, reserved = reserved - $2 WHERE product_id = $1 AND reserved >= $2',
+          [row.product_id, row.quantity],
+        );
+        if (rel.rowCount > 0) {
+          await updateSaga(pool, row.id, 'COMPENSATED', 'COMPENSATION_RETRIED');
+          app.log.info({ saga_id: row.id, shard }, 'kompensasi saga berhasil diulang');
+        }
+      } catch { /* shard masih mati, coba lagi siklus berikutnya */ }
+    }
+  }
+}
+setInterval(() => { retryCompensations().catch(() => {}); }, 30000).unref();
+
 await initSchema();
 await app.listen({ host: '0.0.0.0', port });

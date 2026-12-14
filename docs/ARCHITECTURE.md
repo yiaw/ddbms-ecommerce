@@ -69,3 +69,8 @@ Kompensasi: release inventory, cancel order, Saga COMPENSATED. Idempotency key m
 | Checkout inventory mati | 503 CANCELLED | Konsistensi stok | Tidak konfirmasi tanpa reservasi | compensated false karena reservasi tidak terjadi |
 | Checkout order shard mati | 503 | Konsistensi order | Fail-fast | shard_unavailable |
 | Recovery | 3 shard up, checkout 201 | Kembali normal | - | after_checkout |
+## Batasan replikasi products dan jalur migrasi
+
+Replikasi `products` saat ini dilakukan aplikasi: penulisan katalog disebarkan sinkron ke semua shard aktif, pembacaan dilayani satu replika sehat. Batasannya, shard yang mati saat penulisan bisa tertinggal (stale) sampai sinkronisasi berikutnya, dan tidak ada jaminan urutan antar penulisan bersamaan. Ini diterima untuk katalog yang jarang berubah, dan stok otoritatif sengaja tidak ikut direplikasi.
+
+Jalur migrasi produksi: jadikan satu shard sebagai publisher PostgreSQL logical replication untuk tabel `products`, shard lain sebagai subscriber, dengan `wal_level=logical` dan slot replikasi per subscriber. Aplikasi berhenti menyebarkan penulisan katalog dan cukup menulis ke publisher. Yang harus diuji sebelum migrasi: konflik primary key saat reseed, lag replikasi, dan perilaku subscriber yang tertinggal lama.
