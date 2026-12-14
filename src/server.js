@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { initSchema, pools, shardCount, shardHealth } from './db.js';
 import { bucketFor, combineRevenue, mergePage, shardFor } from './routing.js';
+import { uiHtml } from './ui.js';
 
 const app = Fastify({ logger: process.env.LOG_LEVEL !== 'silent' });
 const port = Number(process.env.PORT || 3000);
@@ -19,6 +20,8 @@ function shardError(reply, error, shard) {
     message: error.message,
   });
 }
+
+app.get('/', async (_request, reply) => reply.type('text/html').send(uiHtml));
 
 app.get('/health', async () => ({
   status: 'ok',

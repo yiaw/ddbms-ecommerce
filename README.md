@@ -14,6 +14,8 @@ Stack: Node.js, Fastify, PostgreSQL, Docker Compose, autocannon.
 - Routing memakai 12 virtual bucket.
 - Checkout memakai Saga orchestration dengan kompensasi dan idempotency key.
 
+Halaman web demo tersedia di `http://localhost:3000/` setelah container jalan: statistik shard, query satu shard, scatter-gather, replika, agregasi, dan checkout Saga bisa dicoba dari browser.
+
 Detail: `docs/ARCHITECTURE.md`.
 Proses pengerjaan bertahap: `docs/PROCESS.md`.
 Protokol benchmark: `docs/BENCHMARK.md`.
