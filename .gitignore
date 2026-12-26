@@ -2,3 +2,6 @@ node_modules/
 .env
 *.log
 benchmark-results/
+coverage/
+.DS_Store
+Thumbs.db

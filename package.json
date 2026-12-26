@@ -1,8 +1,8 @@
 {
   "name": "ddbms-ecommerce",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Distributed-database e-commerce web app with sharding, replication, and Saga checkout",
+  "main": "src/server.js",
   "directories": {
     "doc": "docs",
     "test": "test"
@@ -13,9 +13,15 @@
     "seed": "node scripts/seed.js",
     "smoke": "node scripts/smoke.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "distributed-database",
+    "ecommerce",
+    "postgresql",
+    "saga-pattern",
+    "sharding"
+  ],
+  "author": "yiaw",
+  "license": "MIT",
   "type": "module",
   "private": "true",
   "dependencies": {
